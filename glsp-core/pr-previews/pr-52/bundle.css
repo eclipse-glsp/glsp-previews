@@ -1985,6 +1985,8 @@
   position: absolute;
   width: 0px;
   height: 0px;
+  overflow: hidden;
+  pointer-events: none;
 }
 .sprotty-popup {
   font-family:
@@ -2545,6 +2547,9 @@
 }
 .minimize-palette-button .codicon::before {
   font-size: 20px;
+}
+.minimize-palette-button.hidden {
+  display: none;
 }
 .search-input {
   box-sizing: border-box;

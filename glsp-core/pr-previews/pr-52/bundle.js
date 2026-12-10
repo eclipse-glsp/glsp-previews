@@ -43663,7 +43663,7 @@ ${JSON.stringify(message, null, 4)}`);
          */
         updateMinimizePaletteButtonVisibility() {
           if (this.toggleButton) {
-            this.toggleButton.hidden = this.editorContext.isReadonly;
+            this.toggleButton.classList.toggle(ui_extension_1.CSS_HIDDEN_EXTENSION_CLASS, this.editorContext.isReadonly);
           }
         }
         updateMinimizePaletteButtonTooltip(button) {
