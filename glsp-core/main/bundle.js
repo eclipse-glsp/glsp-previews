@@ -42744,10 +42744,11 @@ ${JSON.stringify(message, null, 4)}`);
           this.rank = ranked_1.Ranked.DEFAULT_RANK - 100;
         }
         handleSelectTarget(selectableTarget, deselectedElements, event) {
+          const keepOthers = (0, sprotty_1.isCtrlOrCmd)(event) || selectableTarget instanceof sprotty_1.GRoutingHandle;
           const result = [];
           result.push(sprotty_1.SelectAction.create({
             selectedElementsIDs: [selectableTarget.id],
-            deselectedElementsIDs: deselectedElements.map((e2) => e2.id)
+            deselectedElementsIDs: keepOthers ? deselectedElements.map((e2) => e2.id) : true
           }));
           result.push(sprotty_1.BringToFrontAction.create([selectableTarget.id]));
           return result;
@@ -42759,7 +42760,7 @@ ${JSON.stringify(message, null, 4)}`);
         }
         handleDeselectAll(deselectedElements, event) {
           const result = [];
-          result.push(sprotty_1.SelectAction.create({ selectedElementsIDs: [], deselectedElementsIDs: deselectedElements.map((e2) => e2.id) }));
+          result.push(sprotty_1.SelectAction.setSelection([]));
           return result;
         }
         handleButton(target, event) {
@@ -42768,6 +42769,18 @@ ${JSON.stringify(message, null, 4)}`);
             return [];
           }
           return super.handleButton(target, event);
+        }
+        mouseDown(target, event) {
+          this.wasSelected = false;
+          return super.mouseDown(target, event);
+        }
+        mouseUp(target, event) {
+          const selectableTarget = (0, sprotty_1.findParentByFeature)(target, sprotty_1.isSelectable);
+          if (event.button === 0 && this.wasSelected && !this.hasDragged && selectableTarget !== void 0 && !(selectableTarget instanceof sprotty_1.GRoutingHandle)) {
+            this.isMouseDown = false;
+            return [sprotty_1.SelectAction.setSelection([selectableTarget.id])];
+          }
+          return super.mouseUp(target, event);
         }
       };
       exports.RankedSelectMouseListener = RankedSelectMouseListener;
