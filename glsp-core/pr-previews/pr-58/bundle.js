@@ -33286,6 +33286,7 @@ ${JSON.stringify(message, null, 4)}`);
         /**
          * Puts the container back into its parent when it is no longer on the page. sprotty's first render
          * replaces the base div, so a container inserted into it before that render is left detached.
+         * The {@link GLSPUIExtensionRegistry} calls it for every extension after the first render.
          */
         reattachContainer() {
           if (!this.containerElement || this.containerElement.isConnected) {
@@ -35432,12 +35433,20 @@ ${JSON.stringify(message, null, 4)}`);
       exports.GLSPUIExtensionRegistry = void 0;
       var sprotty_1 = require_lib4();
       var inversify_1 = require_cjs4();
+      var ui_extension_1 = require_ui_extension2();
       var GLSPUIExtensionRegistry = class GLSPUIExtensionRegistry extends sprotty_1.UIExtensionRegistry {
         constructor(extensions) {
           super(extensions);
         }
         preLoadDiagram() {
           this.lazyInjector.getAll(sprotty_1.TYPES.IUIExtension).forEach((extension) => this.register(extension.id(), extension));
+        }
+        postModelInitialization() {
+          this.elements.forEach((extension) => {
+            if (extension instanceof ui_extension_1.GLSPAbstractUIExtension) {
+              extension.reattachContainer();
+            }
+          });
         }
       };
       exports.GLSPUIExtensionRegistry = GLSPUIExtensionRegistry;
@@ -42998,9 +43007,6 @@ ${JSON.stringify(message, null, 4)}`);
         preInitialize() {
           return this.actionDispatcher.dispatch(sprotty_1.SetUIExtensionVisibilityAction.create({ extensionId: this.id(), visible: true }));
         }
-        postModelInitialization() {
-          this.reattachContainer();
-        }
       }, StatusOverlay_1 = _a3, _a3.ID = "glsp.server.status.overlay", _a3);
       exports.StatusOverlay = StatusOverlay;
       __decorate([
@@ -50094,9 +50100,6 @@ ${JSON.stringify(message, null, 4)}`);
         }
         preInitialize() {
           this.actionDispatcher.dispatch(sprotty_1.SetUIExtensionVisibilityAction.create({ extensionId: Toast_1.ID, visible: true }));
-        }
-        postModelInitialization() {
-          this.reattachContainer();
         }
         values(obj) {
           return Object.getOwnPropertySymbols(obj).map((s2) => obj[s2]);
