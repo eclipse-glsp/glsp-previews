@@ -39649,7 +39649,7 @@ ${JSON.stringify(message, null, 4)}`);
       exports.GGraph = GGraph;
       var _GEdge = class _GEdge extends sprotty_1.SEdgeImpl {
         localToParent(point) {
-          const bounds = (0, sprotty_1.getRouteBounds)(this.routingPoints);
+          const bounds = routeOrigin(this.routingPoints);
           const result = {
             x: point.x + bounds.x,
             y: point.y + bounds.y,
@@ -39663,7 +39663,7 @@ ${JSON.stringify(message, null, 4)}`);
           return result;
         }
         parentToLocal(point) {
-          const bounds = (0, sprotty_1.getRouteBounds)(this.routingPoints);
+          const bounds = routeOrigin(this.routingPoints);
           const result = {
             x: point.x - bounds.x,
             y: point.y - bounds.y,
@@ -39680,6 +39680,9 @@ ${JSON.stringify(message, null, 4)}`);
       _GEdge.DEFAULT_FEATURES = [...sprotty_1.SEdgeImpl.DEFAULT_FEATURES, args_feature_1.argsFeature];
       var GEdge = _GEdge;
       exports.GEdge = GEdge;
+      function routeOrigin(routingPoints) {
+        return routingPoints.length > 0 ? (0, sprotty_1.getRouteBounds)(routingPoints) : sprotty_1.Point.ORIGIN;
+      }
     }
   });
 
@@ -40678,6 +40681,9 @@ ${JSON.stringify(message, null, 4)}`);
           target.addEventListener("keydown", (event) => this.hideIfEscapeEvent(event));
           target.addEventListener("keyup", (event) => this.validateLabelIfContentChange(event, element.value));
           target.addEventListener("blur", () => {
+            if (!this.isActive) {
+              return;
+            }
             window.clearTimeout(this.blurTimeout);
             this.blurTimeout = window.setTimeout(() => {
               this.blurTimeout = void 0;
@@ -43681,6 +43687,16 @@ ${JSON.stringify(message, null, 4)}`);
             baseDiv.insertBefore(toggleButton, baseDiv.firstChild);
           }
           this.toggleButton = toggleButton;
+          this.updateMinimizePaletteButtonVisibility();
+        }
+        /**
+         * Hides the minimize toggle while the diagram is read-only. The toggle is a sibling of the palette's
+         * container in the base div, so hiding the palette does not hide it.
+         */
+        updateMinimizePaletteButtonVisibility() {
+          if (this.toggleButton) {
+            this.toggleButton.classList.toggle(ui_extension_1.CSS_HIDDEN_EXTENSION_CLASS, this.editorContext.isReadonly);
+          }
         }
         updateMinimizePaletteButtonTooltip(button) {
           if (this.isPaletteMaximized()) {
@@ -43939,6 +43955,7 @@ ${JSON.stringify(message, null, 4)}`);
         }
         editModeChanged(_newValue, _oldValue) {
           this.actionDispatcher.dispatch(sprotty_1.SetUIExtensionVisibilityAction.create({ extensionId: ToolPalette_1.ID, visible: !this.editorContext.isReadonly }));
+          this.updateMinimizePaletteButtonVisibility();
         }
         clearOnEscape(event) {
           if ((0, sprotty_1.matchesKeystroke)(event, "Escape")) {
