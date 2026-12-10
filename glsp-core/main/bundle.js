@@ -40668,6 +40668,35 @@ ${JSON.stringify(message, null, 4)}`);
             });
           });
         }
+        /**
+         * Configures the input like {@link EditLabelUI}, but with a blur handler whose timer {@link hide} can cancel.
+         * The same input serves the next edit, so sprotty's uncancelled timer could close or apply that edit.
+         */
+        configureAndAdd(element, containerElement) {
+          element.style.visibility = "hidden";
+          element.style.position = "absolute";
+          element.style.top = "0px";
+          element.style.left = "0px";
+          const target = element;
+          target.addEventListener("keydown", (event) => this.hideIfEscapeEvent(event));
+          target.addEventListener("keyup", (event) => this.validateLabelIfContentChange(event, element.value));
+          target.addEventListener("blur", () => {
+            if (!this.isActive) {
+              return;
+            }
+            window.clearTimeout(this.blurTimeout);
+            this.blurTimeout = window.setTimeout(() => {
+              this.blurTimeout = void 0;
+              this.applyLabelEdit();
+            }, 200);
+          });
+          containerElement.appendChild(element);
+        }
+        hide() {
+          super.hide();
+          window.clearTimeout(this.blurTimeout);
+          this.blurTimeout = void 0;
+        }
         setContainerVisible(visible) {
           var _a3, _b2;
           if (visible) {
