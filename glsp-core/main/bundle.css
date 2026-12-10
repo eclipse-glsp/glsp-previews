@@ -1985,6 +1985,8 @@
   position: absolute;
   width: 0px;
   height: 0px;
+  overflow: hidden;
+  pointer-events: none;
 }
 .sprotty-popup {
   font-family:
