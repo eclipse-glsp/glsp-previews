@@ -39649,7 +39649,7 @@ ${JSON.stringify(message, null, 4)}`);
       exports.GGraph = GGraph;
       var _GEdge = class _GEdge extends sprotty_1.SEdgeImpl {
         localToParent(point) {
-          const bounds = (0, sprotty_1.getRouteBounds)(this.routingPoints);
+          const bounds = routeOrigin(this.routingPoints);
           const result = {
             x: point.x + bounds.x,
             y: point.y + bounds.y,
@@ -39663,7 +39663,7 @@ ${JSON.stringify(message, null, 4)}`);
           return result;
         }
         parentToLocal(point) {
-          const bounds = (0, sprotty_1.getRouteBounds)(this.routingPoints);
+          const bounds = routeOrigin(this.routingPoints);
           const result = {
             x: point.x - bounds.x,
             y: point.y - bounds.y,
@@ -39680,6 +39680,9 @@ ${JSON.stringify(message, null, 4)}`);
       _GEdge.DEFAULT_FEATURES = [...sprotty_1.SEdgeImpl.DEFAULT_FEATURES, args_feature_1.argsFeature];
       var GEdge = _GEdge;
       exports.GEdge = GEdge;
+      function routeOrigin(routingPoints) {
+        return routingPoints.length > 0 ? (0, sprotty_1.getRouteBounds)(routingPoints) : sprotty_1.Point.ORIGIN;
+      }
     }
   });
 
