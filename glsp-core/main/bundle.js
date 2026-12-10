@@ -33279,6 +33279,24 @@ ${JSON.stringify(message, null, 4)}`);
         insertContainerIntoParent(container2, parent) {
           parent.insertBefore(container2, parent.firstChild);
         }
+        show(root, ...contextElementIds) {
+          this.reattachContainer();
+          super.show(root, ...contextElementIds);
+        }
+        /**
+         * Puts the container back into its parent when it is no longer on the page. sprotty's first render
+         * replaces the base div, so a container inserted into it before that render is left detached.
+         * The {@link GLSPUIExtensionRegistry} calls it for every extension after the first render.
+         */
+        reattachContainer() {
+          if (!this.containerElement || this.containerElement.isConnected) {
+            return;
+          }
+          const parent = this.getParentContainer();
+          if (parent == null ? void 0 : parent.isConnected) {
+            this.insertContainerIntoParent(this.containerElement, parent);
+          }
+        }
         setContainerVisible(visible) {
           var _a3, _b2;
           if (visible) {
@@ -35415,12 +35433,20 @@ ${JSON.stringify(message, null, 4)}`);
       exports.GLSPUIExtensionRegistry = void 0;
       var sprotty_1 = require_lib4();
       var inversify_1 = require_cjs4();
+      var ui_extension_1 = require_ui_extension2();
       var GLSPUIExtensionRegistry = class GLSPUIExtensionRegistry extends sprotty_1.UIExtensionRegistry {
         constructor(extensions) {
           super(extensions);
         }
         preLoadDiagram() {
           this.lazyInjector.getAll(sprotty_1.TYPES.IUIExtension).forEach((extension) => this.register(extension.id(), extension));
+        }
+        postModelInitialization() {
+          this.elements.forEach((extension) => {
+            if (extension instanceof ui_extension_1.GLSPAbstractUIExtension) {
+              extension.reattachContainer();
+            }
+          });
         }
       };
       exports.GLSPUIExtensionRegistry = GLSPUIExtensionRegistry;
@@ -43008,6 +43034,7 @@ ${JSON.stringify(message, null, 4)}`);
         }
         handle(action) {
           var _a4;
+          this.reattachContainer();
           this.clearTimeout();
           if (action.severity === "NONE") {
             this.clearStatus();
@@ -50092,6 +50119,7 @@ ${JSON.stringify(message, null, 4)}`);
           if (this.containerElement === void 0) {
             return;
           }
+          this.reattachContainer();
           this.containerElement.innerHTML = "";
           this.values(this.messages).forEach((message) => {
             this.containerElement.appendChild(this.createToastMessage(message));
