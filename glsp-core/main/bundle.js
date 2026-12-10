@@ -43655,6 +43655,16 @@ ${JSON.stringify(message, null, 4)}`);
             baseDiv.insertBefore(toggleButton, baseDiv.firstChild);
           }
           this.toggleButton = toggleButton;
+          this.updateMinimizePaletteButtonVisibility();
+        }
+        /**
+         * Hides the minimize toggle while the diagram is read-only. The toggle is a sibling of the palette's
+         * container in the base div, so hiding the palette does not hide it.
+         */
+        updateMinimizePaletteButtonVisibility() {
+          if (this.toggleButton) {
+            this.toggleButton.classList.toggle(ui_extension_1.CSS_HIDDEN_EXTENSION_CLASS, this.editorContext.isReadonly);
+          }
         }
         updateMinimizePaletteButtonTooltip(button) {
           if (this.isPaletteMaximized()) {
@@ -43913,6 +43923,7 @@ ${JSON.stringify(message, null, 4)}`);
         }
         editModeChanged(_newValue, _oldValue) {
           this.actionDispatcher.dispatch(sprotty_1.SetUIExtensionVisibilityAction.create({ extensionId: ToolPalette_1.ID, visible: !this.editorContext.isReadonly }));
+          this.updateMinimizePaletteButtonVisibility();
         }
         clearOnEscape(event) {
           if ((0, sprotty_1.matchesKeystroke)(event, "Escape")) {
