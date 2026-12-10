@@ -19365,8 +19365,9 @@ ${JSON.stringify(message, null, 4)}`);
             elementIDs = [this.modelState.root.id];
           }
           const modelElements = this.modelState.index.getAll(elementIDs);
-          const markers = await this.validator.validate(modelElements, (_a4 = action.reason) != null ? _a4 : protocol_1.MarkersReason.BATCH);
-          return [protocol_1.SetMarkersAction.create(markers)];
+          const reason = (_a4 = action.reason) != null ? _a4 : protocol_1.MarkersReason.BATCH;
+          const markers = await this.validator.validate(modelElements, reason);
+          return [protocol_1.SetMarkersAction.create(markers, { reason })];
         }
       };
       exports.RequestMarkersHandler = RequestMarkersHandler;
