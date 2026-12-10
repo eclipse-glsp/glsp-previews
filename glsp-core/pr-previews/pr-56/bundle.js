@@ -42770,6 +42770,10 @@ ${JSON.stringify(message, null, 4)}`);
           }
           return super.handleButton(target, event);
         }
+        mouseDown(target, event) {
+          this.wasSelected = false;
+          return super.mouseDown(target, event);
+        }
         mouseUp(target, event) {
           const selectableTarget = (0, sprotty_1.findParentByFeature)(target, sprotty_1.isSelectable);
           if (event.button === 0 && this.wasSelected && !this.hasDragged && selectableTarget !== void 0 && !(selectableTarget instanceof sprotty_1.GRoutingHandle)) {
