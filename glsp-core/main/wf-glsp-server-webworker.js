@@ -161472,7 +161472,7 @@ data:
     "../../packages/server/server-mcp/package.json"(exports, module) {
       module.exports = {
         name: "@eclipse-glsp/server-mcp",
-        version: "2.9.0-next",
+        version: "2.9.0",
         description: "Model Context Protocol (MCP) server for the GLSP TypeScript server \u2014 runs on Node, browser, and Fetch-API runtimes",
         keywords: [
           "diagram",
