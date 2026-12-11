@@ -18839,7 +18839,9 @@ ${JSON.stringify(message, null, 4)}`);
           monitor == null ? void 0 : monitor.end();
         }
         handleModelLoadingError(error, monitor) {
-          this.reportModelLoadingFinished(monitor);
+          const reason = error instanceof Error ? error.message : String(error);
+          this.actionDispatcher.dispatch(protocol_1.StatusAction.create(`Failed to load the model: ${reason}`, { severity: "ERROR" }));
+          monitor == null ? void 0 : monitor.end();
           throw error;
         }
       };
