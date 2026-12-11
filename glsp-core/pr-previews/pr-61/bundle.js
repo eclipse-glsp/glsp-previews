@@ -38559,22 +38559,28 @@ ${JSON.stringify(message, null, 4)}`);
       "use strict";
       Object.defineProperty(exports, "__esModule", { value: true });
       exports.contextMenuModule = void 0;
+      exports.createContextMenuServiceProvider = createContextMenuServiceProvider;
       var sprotty_1 = require_lib4();
       var glsp_context_menu_mouse_listener_1 = require_glsp_context_menu_mouse_listener();
       var server_context_menu_provider_1 = require_server_context_menu_provider();
       exports.contextMenuModule = new sprotty_1.FeatureModule((bind) => {
-        bind(sprotty_1.TYPES.IContextMenuServiceProvider).toProvider((ctx) => async () => {
-          if (ctx.container.isBound(sprotty_1.TYPES.IContextMenuService)) {
-            return ctx.container.get(sprotty_1.TYPES.IContextMenuService);
-          }
-          console.warn("'TYPES.IContextMenuService' is not bound. Use no-op implementation instead");
-          return { show: () => {
-          } };
-        });
+        bind(sprotty_1.TYPES.IContextMenuServiceProvider).toProvider(createContextMenuServiceProvider());
         (0, sprotty_1.bindAsService)(bind, sprotty_1.TYPES.MouseListener, glsp_context_menu_mouse_listener_1.GLSPContextMenuMouseListener);
         bind(sprotty_1.TYPES.IContextMenuProviderRegistry).to(sprotty_1.ContextMenuProviderRegistry);
         (0, sprotty_1.bindAsService)(bind, sprotty_1.TYPES.IContextMenuItemProvider, server_context_menu_provider_1.ServerContextMenuItemProvider);
       }, { featureId: /* @__PURE__ */ Symbol("contextMenu") });
+      function createContextMenuServiceProvider(warnIfUnbound = true) {
+        return (context) => async () => {
+          if (context.container.isBound(sprotty_1.TYPES.IContextMenuService)) {
+            return context.container.get(sprotty_1.TYPES.IContextMenuService);
+          }
+          if (warnIfUnbound) {
+            console.warn("'TYPES.IContextMenuService' is not bound. Use no-op implementation instead");
+          }
+          return { show: () => {
+          } };
+        };
+      }
     }
   });
 
@@ -47852,7 +47858,7 @@ ${JSON.stringify(message, null, 4)}`);
     "../../packages/client/client/lib/features/viewport/viewport-modules.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", { value: true });
-      exports.standaloneViewportModule = exports.viewportModule = void 0;
+      exports.standaloneInitialFitModule = exports.standaloneViewportModule = exports.viewportModule = void 0;
       var sprotty_1 = require_lib4();
       var tool_1 = require_tool();
       var actions_1 = require_actions2();
@@ -47892,8 +47898,10 @@ ${JSON.stringify(message, null, 4)}`);
         const context = { bind, isBound };
         (0, sprotty_1.bindAsService)(context, sprotty_1.TYPES.KeyListener, sprotty_1.CenterKeyboardListener);
         (0, sprotty_1.bindAsService)(context, sprotty_1.TYPES.IDiagramStartup, standalone_viewport_startup_1.CanvasBoundsTracker);
-        (0, sprotty_1.bindAsService)(context, sprotty_1.TYPES.IDiagramStartup, standalone_viewport_startup_1.InitialFitToScreen);
       }, { featureId: /* @__PURE__ */ Symbol("standaloneViewport"), requires: exports.viewportModule });
+      exports.standaloneInitialFitModule = new sprotty_1.FeatureModule((bind) => {
+        (0, sprotty_1.bindAsService)(bind, sprotty_1.TYPES.IDiagramStartup, standalone_viewport_startup_1.InitialFitToScreen);
+      }, { featureId: /* @__PURE__ */ Symbol("standaloneInitialFit"), requires: exports.viewportModule });
     }
   });
 
@@ -52169,6 +52177,7 @@ ${JSON.stringify(message, null, 4)}`);
       var inversify_1 = require_cjs4();
       var shortcuts_module_1 = require_shortcuts_module();
       var resize_module_1 = require_resize_module();
+      var context_menu_module_1 = require_context_menu_module();
       var copy_paste_modules_1 = require_copy_paste_modules();
       var export_modules_1 = require_export_modules();
       var save_module_1 = require_save_module();
@@ -52186,8 +52195,7 @@ ${JSON.stringify(message, null, 4)}`);
         (0, sprotty_1.configureActionHandler)(context, sprotty_1.EndProgressAction.KIND, FallbackActionHandler);
         (0, sprotty_1.bindAsService)(context, sprotty_1.TYPES.KeyListener, LayoutKeyListener);
         if (isBound(sprotty_1.TYPES.IContextMenuServiceProvider)) {
-          rebind(sprotty_1.TYPES.IContextMenuServiceProvider).toProvider((ctx) => async () => ctx.container.isBound(sprotty_1.TYPES.IContextMenuService) ? ctx.container.get(sprotty_1.TYPES.IContextMenuService) : { show: () => {
-          } });
+          rebind(sprotty_1.TYPES.IContextMenuServiceProvider).toProvider((0, context_menu_module_1.createContextMenuServiceProvider)(false));
         }
       }, { featureId: /* @__PURE__ */ Symbol("standaloneDefault") });
       var FallbackActionHandler = class FallbackActionHandler {
@@ -52217,6 +52225,7 @@ ${JSON.stringify(message, null, 4)}`);
       ], LayoutKeyListener);
       exports.STANDALONE_MODULES = [
         viewport_modules_1.standaloneViewportModule,
+        viewport_modules_1.standaloneInitialFitModule,
         copy_paste_modules_1.standaloneCopyPasteModule,
         validation_modules_1.standaloneMarkerNavigatorModule,
         select_module_1.standaloneSelectModule,
