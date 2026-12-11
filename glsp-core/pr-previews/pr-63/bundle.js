@@ -32654,7 +32654,7 @@ ${JSON.stringify(message, null, 4)}`);
           appendText(text);
           return;
         }
-        const regex = new RegExp(words.map((word) => word.replace(/[.?*+^$[\]\\(){}|-]/g, "\\$&")).join("|"), "gi");
+        const regex = new RegExp(words.map(escapeForRegExp).join("|"), "gi");
         let lastIndex = 0;
         for (const match of text.matchAll(regex)) {
           appendText(text.slice(lastIndex, match.index));
@@ -32664,6 +32664,9 @@ ${JSON.stringify(message, null, 4)}`);
           lastIndex = match.index + match[0].length;
         }
         appendText(text.slice(lastIndex));
+      }
+      function escapeForRegExp(value) {
+        return value.replace(/[.?*+^$[\]\\(){}|-]/g, "\\$&");
       }
       function isMouseEvent(object) {
         return sprotty_1.AnyObject.is(object) && (0, sprotty_1.hasNumberProp)(object, "pageX") && (0, sprotty_1.hasNumberProp)(object, "pageY");
@@ -32953,9 +32956,6 @@ ${JSON.stringify(message, null, 4)}`);
           }
           (0, html_utils_1.appendHighlightedText)(itemElement, item.label, value);
           return itemElement;
-        }
-        escapeForRegExp(value) {
-          return value.replace(/([.?*+^$[\]\\(){}|-])/g, "\\$1");
         }
         /**
          * Renders the icon as a `span` whose class list is `icon` plus the given CSS classes. The value is never parsed as HTML.
