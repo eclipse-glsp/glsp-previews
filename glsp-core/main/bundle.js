@@ -31308,6 +31308,19 @@ ${JSON.stringify(message, null, 4)}`);
     }
   });
 
+  // ../../packages/common/protocol/lib/utils/html-util.js
+  var require_html_util = __commonJS({
+    "../../packages/common/protocol/lib/utils/html-util.js"(exports) {
+      "use strict";
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.escapeHtml = escapeHtml;
+      var HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+      }
+    }
+  });
+
   // ../../packages/common/protocol/lib/index.js
   var require_lib3 = __commonJS({
     "../../packages/common/protocol/lib/index.js"(exports) {
@@ -31375,6 +31388,7 @@ ${JSON.stringify(message, null, 4)}`);
       __exportStar(require_geometry_movement(), exports);
       __exportStar(require_geometry_util(), exports);
       __exportStar(require_geometry_vector(), exports);
+      __exportStar(require_html_util(), exports);
       __exportStar(require_math_util(), exports);
       __exportStar(require_type_util(), exports);
       __exportStar(require_uuid(), exports);
@@ -32610,6 +32624,56 @@ ${JSON.stringify(message, null, 4)}`);
     }
   });
 
+  // ../../packages/client/client/lib/utils/html-utils.js
+  var require_html_utils = __commonJS({
+    "../../packages/client/client/lib/utils/html-utils.js"(exports) {
+      "use strict";
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.createElementFromHTML = createElementFromHTML;
+      exports.appendHighlightedText = appendHighlightedText;
+      exports.isMouseEvent = isMouseEvent;
+      var sprotty_1 = require_lib4();
+      function createElementFromHTML(html) {
+        const template = document.createElement("template");
+        html = html.trim();
+        template.innerHTML = html;
+        const node = template.content.firstChild;
+        if (node && node instanceof HTMLElement) {
+          return node;
+        }
+        return void 0;
+      }
+      function appendHighlightedText(container2, text, filter) {
+        const appendText = (segment) => {
+          if (segment) {
+            container2.appendChild(document.createTextNode(segment.replace(/ /g, "\xA0")));
+          }
+        };
+        const words = filter.split(" ").filter(Boolean);
+        if (words.length === 0) {
+          appendText(text);
+          return;
+        }
+        const regex = new RegExp(words.map(escapeForRegExp).join("|"), "gi");
+        let lastIndex = 0;
+        for (const match of text.matchAll(regex)) {
+          appendText(text.slice(lastIndex, match.index));
+          const emphasis = document.createElement("em");
+          emphasis.textContent = match[0];
+          container2.appendChild(emphasis);
+          lastIndex = match.index + match[0].length;
+        }
+        appendText(text.slice(lastIndex));
+      }
+      function escapeForRegExp(value) {
+        return value.replace(/[.?*+^$[\]\\(){}|-]/g, "\\$&");
+      }
+      function isMouseEvent(object) {
+        return sprotty_1.AnyObject.is(object) && (0, sprotty_1.hasNumberProp)(object, "pageX") && (0, sprotty_1.hasNumberProp)(object, "pageY");
+      }
+    }
+  });
+
   // ../../packages/client/client/lib/base/auto-complete/validation-decorator.js
   var require_validation_decorator = __commonJS({
     "../../packages/client/client/lib/base/auto-complete/validation-decorator.js"(exports) {
@@ -32658,15 +32722,24 @@ ${JSON.stringify(message, null, 4)}`);
           this.switchCssClasses(this.containerElement, this.errorClasses);
           const div = this.createDecorationDiv();
           this.switchCssClasses(div, this.errorClasses);
-          div.innerHTML = `<span class="${this.errorIconClasses}"></span> ${message}`;
+          this.renderMessage(div, this.errorIconClasses, message);
           this.adjustPosition();
         }
         decorateWarning(message) {
           this.switchCssClasses(this.containerElement, this.warningClasses);
           const div = this.createDecorationDiv();
           this.switchCssClasses(div, this.warningClasses);
-          div.innerHTML = `<span class="${this.warningIconClasses}"></span> ${message}`;
+          this.renderMessage(div, this.warningIconClasses, message);
           this.adjustPosition();
+        }
+        /**
+         * Renders the icon and the message into the decoration. The message is inserted as text, never as HTML,
+         * because it may echo user input or server data.
+         */
+        renderMessage(div, iconClasses, message) {
+          const icon = document.createElement("span");
+          icon.className = iconClasses;
+          div.replaceChildren(icon, document.createTextNode(` ${message}`));
         }
         switchCssClasses(element, cssClasses) {
           element.classList.remove(...this.errorClasses, ...this.warningClasses);
@@ -32720,6 +32793,7 @@ ${JSON.stringify(message, null, 4)}`);
       exports.toActionArray = toActionArray;
       var sprotty_1 = require_lib4();
       var auto_complete_actions_1 = require_auto_complete_actions();
+      var html_utils_1 = require_html_utils();
       var validation_decorator_1 = require_validation_decorator();
       var configureAutocomplete = require_autocomplete();
       var AutoCompleteWidget = class {
@@ -32872,21 +32946,24 @@ ${JSON.stringify(message, null, 4)}`);
           this.validateInputIfNoContextActions();
           this.previousContent = this.inputElement.value;
         }
+        /**
+         * Renders a suggestion with its label as text (never as HTML) and highlights the words of the current input.
+         */
         renderSuggestions(item, value) {
           const itemElement = document.createElement("div");
-          const wordMatcher = this.escapeForRegExp(value).split(" ").join("|");
-          const regex = new RegExp(wordMatcher, "gi");
           if (item.icon) {
             this.renderIcon(itemElement, item.icon);
           }
-          itemElement.innerHTML += item.label.replace(regex, (match) => "<em>" + match + "</em>").replace(/ /g, "&nbsp;");
+          (0, html_utils_1.appendHighlightedText)(itemElement, item.label, value);
           return itemElement;
         }
-        escapeForRegExp(value) {
-          return value.replace(/([.?*+^$[\]\\(){}|-])/g, "\\$1");
-        }
+        /**
+         * Renders the icon as a `span` whose class list is `icon` plus the given CSS classes. The value is never parsed as HTML.
+         */
         renderIcon(itemElement, icon) {
-          itemElement.innerHTML += `<span class="icon ${icon}"></span>`;
+          const iconElement = document.createElement("span");
+          iconElement.className = `icon ${icon}`;
+          itemElement.appendChild(iconElement);
         }
         filterActions(filterText, actions) {
           return (0, sprotty_1.toArray)(actions.filter((action) => {
@@ -35830,7 +35907,7 @@ ${JSON.stringify(message, null, 4)}`);
           this.toDisposeOnHide.push(this.shortcutManager.onDidChange(() => this.refreshUI()));
         }
         refreshUI() {
-          this.shortcutsContainer.innerHTML = "";
+          this.shortcutsContainer.replaceChildren();
           const registrations = this.shortcutManager.getRegistrations();
           registrations.sort((a2, b) => {
             if (a2.group < b.group) {
@@ -35878,7 +35955,14 @@ ${JSON.stringify(message, null, 4)}`);
         }
         getShortcutHTML(shortcuts) {
           const shortcutKeys = document.createElement("span");
-          shortcutKeys.innerHTML = shortcuts.map((key) => `<kbd>${key}</kbd>`).join(" + ");
+          shortcuts.forEach((key, index) => {
+            if (index > 0) {
+              shortcutKeys.appendChild(document.createTextNode(" + "));
+            }
+            const shortcut = document.createElement("kbd");
+            shortcut.textContent = key;
+            shortcutKeys.appendChild(shortcut);
+          });
           return shortcutKeys;
         }
         createEntry(registration) {
@@ -38216,6 +38300,7 @@ ${JSON.stringify(message, null, 4)}`);
       var inversify_1 = require_cjs4();
       var ui_extension_1 = require_ui_extension2();
       var gmodel_util_1 = require_gmodel_util();
+      var html_utils_1 = require_html_utils();
       var viewpoint_util_1 = require_viewpoint_util();
       var GlspCommandPalette = class GlspCommandPalette extends sprotty_1.CommandPalette {
         initializeContents(containerElement) {
@@ -38230,6 +38315,26 @@ ${JSON.stringify(message, null, 4)}`);
           } else {
             (_b2 = this.containerElement) == null ? void 0 : _b2.classList.add(ui_extension_1.CSS_HIDDEN_EXTENSION_CLASS);
           }
+        }
+        /**
+         * Renders a suggestion with its label as text and highlights the words of the current input.
+         * Replaces the sprotty implementation, which parses the server-provided label as HTML.
+         */
+        renderLabeledActionSuggestion(item, value) {
+          const itemElement = document.createElement("div");
+          if (item.icon) {
+            this.renderIcon(itemElement, item.icon);
+          }
+          (0, html_utils_1.appendHighlightedText)(itemElement, item.label, value);
+          return itemElement;
+        }
+        /**
+         * Renders the codicon as a `span` element. Replaces the sprotty implementation, which parses the icon id as HTML.
+         */
+        renderIcon(itemElement, iconId) {
+          const iconElement = document.createElement("span");
+          iconElement.className = `icon ${this.getCodicon(iconId)}`;
+          itemElement.appendChild(iconElement);
         }
         onBeforeShow(containerElement, root, ...selectedElementIds) {
           let x = this.xOffset;
@@ -40593,11 +40698,16 @@ ${JSON.stringify(message, null, 4)}`);
           return {
             type: "pre-rendered",
             id: "popup-title",
-            code: `<div class="${(0, issue_marker_1.getSeverity)(marker)}"><div class="sprotty-popup-title">${message}</div></div>`
+            code: `<div class="${(0, sprotty_1.escapeHtml)((0, issue_marker_1.getSeverity)(marker))}"><div class="sprotty-popup-title">${message}</div></div>`
           };
         }
+        /**
+         * Returns the HTML list of the marker's issues. Issue messages are escaped because validators may quote
+         * model data or user input in them, and the result is rendered as pre-rendered HTML.
+         */
         createIssueMessage(marker) {
-          return "<ul>" + marker.issues.map((i) => "<li>" + this.getSeverityString(i.severity) + ": " + i.message + "</li>").join("") + "</ul>";
+          const items = marker.issues.map((issue) => `<li>${(0, sprotty_1.escapeHtml)(this.getSeverityString(issue.severity))}: ${(0, sprotty_1.escapeHtml)(issue.message)}</li>`);
+          return `<ul>${items.join("")}</ul>`;
         }
         getSeverityString(severity) {
           switch (severity) {
@@ -49013,7 +49123,7 @@ ${JSON.stringify(message, null, 4)}`);
           } else if (keyShortcut.includes("Digit")) {
             keyShortcutValue = keyShortcut.toString().substring(5);
           }
-          hint.innerHTML = keyShortcutValue;
+          hint.textContent = keyShortcutValue;
           return hint;
         }
         createKeyboardToolButton(item, tabIndex, buttonIndex) {
@@ -49457,7 +49567,7 @@ ${JSON.stringify(message, null, 4)}`);
             gridItem.classList.add("grid-item");
             gridItem.id = `keyboard-grid-item-${i}`;
             gridNumber.classList.add("grid-item-number");
-            gridNumber.innerHTML = i.toString();
+            gridNumber.textContent = i.toString();
             gridItem.appendChild(gridNumber);
             containerElement.appendChild(gridItem);
           }
@@ -50120,7 +50230,7 @@ ${JSON.stringify(message, null, 4)}`);
             return;
           }
           this.reattachContainer();
-          this.containerElement.innerHTML = "";
+          this.containerElement.replaceChildren();
           this.values(this.messages).forEach((message) => {
             this.containerElement.appendChild(this.createToastMessage(message));
           });
@@ -50542,30 +50652,6 @@ ${JSON.stringify(message, null, 4)}`);
       exports.LeftToRightTopToBottomElementNavigator = LeftToRightTopToBottomElementNavigator = __decorate([
         (0, inversify_1.injectable)()
       ], LeftToRightTopToBottomElementNavigator);
-    }
-  });
-
-  // ../../packages/client/client/lib/utils/html-utils.js
-  var require_html_utils = __commonJS({
-    "../../packages/client/client/lib/utils/html-utils.js"(exports) {
-      "use strict";
-      Object.defineProperty(exports, "__esModule", { value: true });
-      exports.createElementFromHTML = createElementFromHTML;
-      exports.isMouseEvent = isMouseEvent;
-      var sprotty_1 = require_lib4();
-      function createElementFromHTML(html) {
-        const template = document.createElement("template");
-        html = html.trim();
-        template.innerHTML = html;
-        const node = template.content.firstChild;
-        if (node && node instanceof HTMLElement) {
-          return node;
-        }
-        return void 0;
-      }
-      function isMouseEvent(object) {
-        return sprotty_1.AnyObject.is(object) && (0, sprotty_1.hasNumberProp)(object, "pageX") && (0, sprotty_1.hasNumberProp)(object, "pageY");
-      }
     }
   });
 

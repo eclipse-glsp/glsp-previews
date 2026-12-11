@@ -6203,11 +6203,11 @@ ${ERROR_MSGS.TRYING_TO_RESOLVE_BINDINGS((0, serialization_1.getServiceIdentifier
       var ApplyLabelEditAction;
       (function(ApplyLabelEditAction2) {
         ApplyLabelEditAction2.KIND = "applyLabelEdit";
-        function create(labelId, text) {
+        function create(labelId, text2) {
           return {
             kind: ApplyLabelEditAction2.KIND,
             labelId,
-            text
+            text: text2
           };
         }
         ApplyLabelEditAction2.create = create;
@@ -13850,6 +13850,19 @@ ${JSON.stringify(message, null, 4)}`);
     }
   });
 
+  // ../../packages/common/protocol/lib/utils/html-util.js
+  var require_html_util = __commonJS({
+    "../../packages/common/protocol/lib/utils/html-util.js"(exports) {
+      "use strict";
+      Object.defineProperty(exports, "__esModule", { value: true });
+      exports.escapeHtml = escapeHtml2;
+      var HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      function escapeHtml2(text2) {
+        return text2.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+      }
+    }
+  });
+
   // ../../packages/common/protocol/lib/index.js
   var require_lib2 = __commonJS({
     "../../packages/common/protocol/lib/index.js"(exports) {
@@ -13917,6 +13930,7 @@ ${JSON.stringify(message, null, 4)}`);
       __exportStar(require_geometry_movement(), exports);
       __exportStar(require_geometry_util(), exports);
       __exportStar(require_geometry_vector(), exports);
+      __exportStar(require_html_util(), exports);
       __exportStar(require_math_util(), exports);
       __exportStar(require_type_util(), exports);
       __exportStar(require_uuid(), exports);
@@ -16862,8 +16876,8 @@ ${JSON.stringify(message, null, 4)}`);
         alignment(xOrAlign, y3) {
           return galignable_1.GAlignableBuilder.alignment(this, xOrAlign, y3);
         }
-        text(text) {
-          this.proxy.text = text;
+        text(text2) {
+          this.proxy.text = text2;
           return this;
         }
         edgePlacement(placement) {
@@ -125146,8 +125160,8 @@ ${content.join("\n")}
       Object.defineProperty(exports, "__esModule", { value: true });
       exports.default = default_1;
       var util = __importStar(require_util());
-      var capitalizeFirstCharacter = (text) => {
-        return text.charAt(0).toUpperCase() + text.slice(1);
+      var capitalizeFirstCharacter = (text2) => {
+        return text2.charAt(0).toUpperCase() + text2.slice(1);
       };
       function getUnitTypeFromNumber(number) {
         const abs = Math.abs(number);
@@ -140116,7 +140130,7 @@ ${rows}${tail}`;
         }
         createResult(args) {
           const sessionId = (0, mcp_handler_shared_1.resolveActiveSessionId)(this.clientSessionManager, args.sessionId);
-          const text = `Describe the diagram for session \`${sessionId}\`. Include:
+          const text2 = `Describe the diagram for session \`${sessionId}\`. Include:
 
 1. **Overview** \u2014 diagram type and total element count (use \`${count_elements_mcp_tool_handler_1.CountElementsMcpToolHandler.NAME}\`).
 2. **Element-type breakdown** \u2014 what kinds of elements are present and how many of each (use \`${element_types_mcp_tool_handler_1.ElementTypesMcpToolHandler.NAME}\` and \`${count_elements_mcp_tool_handler_1.CountElementsMcpToolHandler.NAME}\`).
@@ -140124,7 +140138,7 @@ ${rows}${tail}`;
 4. **Notable elements** \u2014 call out anything that stands out (unconnected nodes, deeply nested groups, missing labels). Use \`${query_elements_mcp_tool_handler_1.QueryElementsMcpToolHandler.NAME}\` to locate specific cases.
 
 Keep the description concise and skim-friendly. When mentioning an element, prefer its label or type, with the alias appended in parens \u2014 e.g. "the 'Brew' task (#7)" or "the decision node (#9)" \u2014 never the bare alias alone, since aliases mean nothing to the user. Use \`${set_selection_mcp_tool_handler_1.SetSelectionMcpToolHandler.NAME}\` or \`${set_view_mcp_tool_handler_1.SetViewMcpToolHandler.NAME} \u2192 'center-on-elements'\` to draw the user's attention.`;
-          return { messages: [{ role: "user", content: { type: "text", text } }] };
+          return { messages: [{ role: "user", content: { type: "text", text: text2 } }] };
         }
       }, DescribeDiagramMcpPromptHandler_1 = _a4, _a4.NAME = "describe-diagram", _a4);
       exports.DescribeDiagramMcpPromptHandler = DescribeDiagramMcpPromptHandler;
@@ -140341,7 +140355,7 @@ Keep the description concise and skim-friendly. When mentioning an element, pref
         }
         createResult(args) {
           const sessionId = (0, mcp_handler_shared_1.resolveActiveSessionId)(this.clientSessionManager, args.sessionId);
-          const text = `Review the diagram for session \`${sessionId}\` and propose concrete improvements. Focus on:
+          const text2 = `Review the diagram for session \`${sessionId}\` and propose concrete improvements. Focus on:
 
 1. **Validation issues** \u2014 run \`${validate_diagram_mcp_tool_handler_1.ValidateDiagramMcpToolHandler.NAME}\` and surface any markers.
 2. **Connectivity** \u2014 load the model (\`${diagram_model_mcp_tool_handler_1.DiagramModelMcpToolHandler.NAME}\`) and flag unconnected nodes or orphaned subgraphs.
@@ -140349,7 +140363,7 @@ Keep the description concise and skim-friendly. When mentioning an element, pref
 4. **Structure** \u2014 call out elements whose type or placement looks inconsistent with the rest of the diagram.
 
 Group findings by severity (must-fix vs. nice-to-have). When naming elements, prefer their label or type with the alias in parens \u2014 e.g. "the 'Brew' task (#7)" or "the decision node (#9)" \u2014 never the bare alias alone, since aliases mean nothing to the user. Point at each suggestion via \`${set_selection_mcp_tool_handler_1.SetSelectionMcpToolHandler.NAME}\` so the user can navigate. Do not modify the diagram \u2014 only propose.`;
-          return { messages: [{ role: "user", content: { type: "text", text } }] };
+          return { messages: [{ role: "user", content: { type: "text", text: text2 } }] };
         }
       }, SuggestImprovementsMcpPromptHandler_1 = _a4, _a4.NAME = "suggest-improvements", _a4);
       exports.SuggestImprovementsMcpPromptHandler = SuggestImprovementsMcpPromptHandler;
@@ -155842,7 +155856,7 @@ Group findings by severity (must-fix vs. nice-to-have). When naming elements, pr
         errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
           if (!errors || errors.length === 0)
             return "No errors";
-          return errors.map((e2) => `${dataVar}${e2.instancePath} ${e2.message}`).reduce((text, msg) => text + separator + msg);
+          return errors.map((e2) => `${dataVar}${e2.instancePath} ${e2.message}`).reduce((text2, msg) => text2 + separator + msg);
         }
         $dataMetaSchema(metaSchema, keywordsJsonPointers) {
           const rules = this.RULES.all;
@@ -160639,7 +160653,7 @@ Group findings by severity (must-fix vs. nice-to-have). When naming elements, pr
         const reader = request.body.getReader();
         const decoder = new TextDecoder();
         let received = 0;
-        let text = "";
+        let text2 = "";
         try {
           for (; ; ) {
             const { done, value } = await reader.read();
@@ -160650,12 +160664,12 @@ Group findings by severity (must-fix vs. nice-to-have). When naming elements, pr
             if (received > maxBytes) {
               return { tooLarge: true };
             }
-            text += decoder.decode(value, { stream: true });
+            text2 += decoder.decode(value, { stream: true });
           }
         } finally {
           reader.releaseLock();
         }
-        return { tooLarge: false, text: text + decoder.decode() };
+        return { tooLarge: false, text: text2 + decoder.decode() };
       }
     }
   });
@@ -164193,7 +164207,7 @@ ${successListStr}${(0, mcp_util_1.formatNoticeList)("errors", errors)}`, { creat
           const createdNodes = [];
           let dispatchedOperations = 0;
           for (const node of nodes) {
-            const { elementTypeId, position, text, args } = node;
+            const { elementTypeId, position, text: text2, args } = node;
             const containerId = node.containerId ? this.aliasService.lookup(node.containerId) : void 0;
             const operation = server_1.CreateNodeOperation.create(elementTypeId, { location: position, containerId, args });
             await this.actionDispatcher.dispatch(operation);
@@ -164211,10 +164225,10 @@ ${successListStr}${(0, mcp_util_1.formatNoticeList)("errors", errors)}`, { creat
               errors.push(`Node creation likely failed because no new element ID was found for input: ${JSON.stringify(node)}`);
               continue;
             }
-            if (text) {
+            if (text2) {
               const labelId = (_b2 = this.labelProvider.getLabel(newElement)) == null ? void 0 : _b2.id;
               if (labelId) {
-                await this.actionDispatcher.dispatch(server_1.ApplyLabelEditOperation.create({ labelId, text }));
+                await this.actionDispatcher.dispatch(server_1.ApplyLabelEditOperation.create({ labelId, text: text2 }));
                 dispatchedOperations++;
               } else {
                 warnings.push(`Ignored \`text\` for '${elementTypeId}' \u2014 this element type has no editable label.`);
@@ -164764,9 +164778,9 @@ ${selectedIdsStr}`, { selectedElementIds });
           const warnings = [];
           elements.forEach(([change, element]) => {
             var _a5;
-            const { size, position, text } = change;
+            const { size, position, text: text2 } = change;
             const realId = this.aliasService.lookup(change.elementId);
-            if (!size && !position && !text) {
+            if (!size && !position && !text2) {
               errors.push(`No change requested for node '${change.elementId}' \u2014 provide \`position\`, \`size\` or a non-empty \`text\`.`);
               return;
             }
@@ -164776,10 +164790,10 @@ ${selectedIdsStr}`, { selectedElementIds });
               const operation = server_1.ChangeBoundsOperation.create([{ elementId: realId, newSize, newPosition }]);
               dispatched.push({ promise: this.actionDispatcher.dispatch(operation), inputId: change.elementId });
             }
-            if (text) {
+            if (text2) {
               const labelId = (_a5 = this.labelProvider.getLabel(element)) == null ? void 0 : _a5.id;
               if (labelId) {
-                const operation = server_1.ApplyLabelEditOperation.create({ labelId, text });
+                const operation = server_1.ApplyLabelEditOperation.create({ labelId, text: text2 });
                 dispatched.push({ promise: this.actionDispatcher.dispatch(operation), inputId: change.elementId });
               } else {
                 warnings.push(`Ignored \`text\` for '${change.elementId}' (type '${element.type}') \u2014 this element has no editable label.`);
@@ -168201,19 +168215,19 @@ Trying to resolve bindings for "${k2(e3.serviceIdentifier)}"`), new Error(s4);
     }
     getActions(editorContext) {
       var _a4, _b2;
-      const text = (_b2 = (_a4 = editorContext.args) == null ? void 0 : _a4["text"].toString()) != null ? _b2 : "";
+      const text2 = (_b2 = (_a4 = editorContext.args) == null ? void 0 : _a4["text"].toString()) != null ? _b2 : "";
       const taskNode = this.modelState.index.findParentElement(editorContext.selectedElementIds[0], (0, import_server21.toTypeGuard)(TaskNode));
       if (!taskNode) {
         return [];
       }
-      if (text.startsWith(TaskEditContextActionProvider.TYPE_PREFIX)) {
+      if (text2.startsWith(TaskEditContextActionProvider.TYPE_PREFIX)) {
         const taskId = taskNode.id;
         return [
           { label: "type:automated", actions: [EditTaskOperation.create({ taskId, feature: "taskType", value: "automated" })] },
           { label: "type:manual", actions: [EditTaskOperation.create({ taskId, feature: "taskType", value: "manual" })] }
         ];
       }
-      if (text.startsWith(TaskEditContextActionProvider.DURATION_PREFIX)) {
+      if (text2.startsWith(TaskEditContextActionProvider.DURATION_PREFIX)) {
         return [];
       }
       const taskType = taskNode.type.substring(TaskEditContextActionProvider.TASK_PREFIX.length);
@@ -168245,17 +168259,17 @@ Trying to resolve bindings for "${k2(e3.serviceIdentifier)}"`), new Error(s4);
       this.contextId = "task-editor";
     }
     validate(action) {
-      const text = action.text;
-      if (text.startsWith(TaskEditContextActionProvider.DURATION_PREFIX)) {
-        const durationString = text.substring(TaskEditContextActionProvider.DURATION_PREFIX.length);
+      const text2 = action.text;
+      if (text2.startsWith(TaskEditContextActionProvider.DURATION_PREFIX)) {
+        const durationString = text2.substring(TaskEditContextActionProvider.DURATION_PREFIX.length);
         const duration = Number.parseInt(durationString, 10);
         if (Number.isNaN(duration)) {
           return { severity: import_server22.ValidationStatus.Severity.ERROR, message: `'${durationString}' is not a valid number.` };
         } else if (duration < 0 || duration > 100) {
           return { severity: import_server22.ValidationStatus.Severity.WARNING, message: `'${durationString}' should be between 0 and 100` };
         }
-      } else if (text.startsWith(TaskEditContextActionProvider.TYPE_PREFIX)) {
-        const typeString = text.substring(TaskEditContextActionProvider.TYPE_PREFIX.length);
+      } else if (text2.startsWith(TaskEditContextActionProvider.TYPE_PREFIX)) {
+        const typeString = text2.substring(TaskEditContextActionProvider.TYPE_PREFIX.length);
         if (typeString !== "automated" && typeString !== "manual") {
           return {
             severity: import_server22.ValidationStatus.Severity.ERROR,
@@ -168393,19 +168407,20 @@ Trying to resolve bindings for "${k2(e3.serviceIdentifier)}"`), new Error(s4);
   // ../workflow-server/src/common/workflow-popup-factory.ts
   var import_server25 = __toESM(require_browser2());
   var NL = "<br/>";
+  var text = (value) => (0, import_server25.escapeHtml)(String(value));
   var WorkflowPopupFactory = class {
     createPopupModel(element, action) {
       if (element && element instanceof TaskNode) {
-        const popupTitle = import_server25.GPreRenderedElement.builder().id("popup-title").code(`<div class="sprotty-popup-title">${element.name}</div>`).build();
+        const popupTitle = import_server25.GPreRenderedElement.builder().id("popup-title").code(`<div class="sprotty-popup-title">${text(element.name)}</div>`).build();
         const popupBody = import_server25.GPreRenderedElement.builder().id("popup-body").code(`<div class="sprotty-popup-body">${this.generateBody(element)}</div>`).build();
         return import_server25.GModelRoot.builder().type("html").canvasBounds(action.bounds).id("sprotty-popup").add(popupTitle).add(popupBody).build();
       }
       return void 0;
     }
     generateBody(task) {
-      return `Type: ${task.taskType} ${NL}
-            Duration: ${task.duration} ${NL}
-            Reference: ${task.references} ${NL}`;
+      return `Type: ${text(task.taskType)} ${NL}
+            Duration: ${text(task.duration)} ${NL}
+            Reference: ${text(task.references)} ${NL}`;
     }
   };
   WorkflowPopupFactory = __decorateClass([
